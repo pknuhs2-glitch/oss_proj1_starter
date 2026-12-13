@@ -210,6 +210,10 @@ class Game:
     def step(self):
         """한 프레임: 입력 → 갱신 → 그리기."""
         self.handle_events()
+
+        if not self.running:
+            return
+
         self.update()
         self.draw()
 
@@ -217,6 +221,11 @@ class Game:
         while self.running:
             self.clock.tick(FPS)
             self.step()
+
+        if self.score > self.high_score:
+            self.high_score = self.score
+            save_high_score(self.high_score)
+
         pygame.quit()
 
 
