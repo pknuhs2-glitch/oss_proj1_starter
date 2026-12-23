@@ -58,6 +58,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.countdown = 3 * FPS
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -66,14 +67,14 @@ class Game:
                 self.running = False
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
-            elif event.type == SPAWN_ENEMY and not self.game_over:
+            elif event.type == SPAWN_ENEMY and not self.game_over and self.countdown == 0:
                 enemy = Enemy()
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
-                elif event.key == pygame.K_SPACE and not self.game_over:
+                elif event.key == pygame.K_SPACE and not self.game_over and self.countdown == 0:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
@@ -97,6 +98,9 @@ class Game:
         self.background.update()
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
+        if self.countdown > 0:
+            self.countdown -= 1
+            return
 
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
@@ -161,6 +165,9 @@ class Game:
             WHITE,
             topleft=(10, 10)
             )
+        if self.countdown > 0:                 
+            number = (self.countdown - 1) // FPS + 1
+            self.draw_text(str(number), self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
