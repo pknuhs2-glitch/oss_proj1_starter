@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    BONUS_LIFE_SCORE, MAX_LIVES,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -57,6 +58,7 @@ class Game:
         self.all_sprites.add(self.player)
         self.score = 0
         self.lives = START_LIVES
+        self.next_bonus = BONUS_LIFE_SCORE
         self.game_over = False
 
     # ---------------- 입력 ----------------
@@ -110,6 +112,9 @@ class Game:
         )
 
         self.score += len(hits) * SCORE_PER_ENEMY
+        while self.score >= self.next_bonus:
+            self.lives = min(self.lives + 1, MAX_LIVES)
+            self.next_bonus += BONUS_LIFE_SCORE
 
         # 플레이어와 적이 충돌하면 적을 제거하고 생명 감소
         collisions = pygame.sprite.spritecollide(
